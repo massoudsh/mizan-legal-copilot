@@ -81,6 +81,20 @@ Five capabilities were added after comparing Iranian products (ZharfAI, ThinkPil
 
 Rules and benchmarks are deterministic keyword checks, not trained models, and the seeded benchmark percentages are an internal reference to be replaced with sourced market data. The dashboard exposes the portfolio and a playbook review panel.
 
+## Contract Rehearsal — try it with fictional data
+
+Open `/rehearsal.html` from the homepage. Pick a fictional Persian cloud-support or warehousing contract, then change the decision and the time until action. The case uses a fixed as-of date so the same choices always produce the same result.
+
+| International product pattern | How Mizan applies it in the rehearsal |
+| --- | --- |
+| [Juro — contract date tracking](https://juro.com/track) | Jalali timeline separating the notice cutoff from the end of the current term. |
+| [Sirion — obligation dependencies](https://www.sirion.ai/sirion-university/manage/contracting-use-cases/obligations/) | An ordered obligation chain that changes when the agreement switches from exit to renewal. |
+| [Icertis — contract performance](https://www.icertis.com/products/platform/contract-performance/) | Side-by-side exit and renewal costs in toman, including the gap and the simulated outcome. |
+| [Agiloft — configurable approval workflows](https://help.agiloft.com/space/SDA2603/521274901) | A sample internal approval route based on decision, cost threshold, and missed notice. |
+| [Harvey — source-linked contract review](https://www.harvey.ai/blog/auto-renewal-clause) | Links from the timeline, obligation chain, and costs to the fictional clauses behind them. |
+
+This is a deterministic, browser-only sandbox. It needs no account or API calls, stores nothing, and does not send notices, record approvals, or modify live contracts. The cases, amounts, clauses, and policies are illustrative, not legal or market data.
+
 ## بررسی ساختار repository
 
 `docs/wiki/` مستندات commit‌شدهٔ repository است و `.noqte/wiki/` context اجرایی پنل؛ این دو نقش متفاوت دارند و حذف یکی بدون مهاجرت integrationها خطرناک است.
@@ -93,7 +107,7 @@ python -m pytest -v
 ruff check app tests
 ```
 
-تست‌های داشبورد بدون مرورگر، از ریشهٔ پروژه: `node --test landing/dashboard.test.cjs`.
+Frontend tests (no browser required), from the project root: `node --test landing/*.test.cjs`.
 
 ## Docker
 

@@ -7,3 +7,4 @@
 ## [2026-08-16] update | پیاده‌سازی آیتم‌های باز TASKS.md برای این ریپو: middleware دو-لایه‌ی محدودیت آپلود (`Content-Length` پیش از خواندن بدنه)، ۱۴ تست جدید (`test_api.py` ۸ مورد، `test_document_parser.py` ۶ مورد)، `backend/Dockerfile` + `docker-compose.yml` با healthcheck، `requirements-dev.txt`، `LICENSE` (Apache-2.0)، مستندسازی truncation ۱۲٬۰۰۰ کاراکتری در README — نگاه کن [[entities/api-main]]
 ## [2026-08-16] update | فایل `.github/workflows/ci.yml` push نشد چون توکن فعلی scope گیت‌هابی `workflow` ندارد (رد شد با «refusing to allow an OAuth App ... without workflow scope»)؛ فایل محلی موجود است، ثبت شد به‌عنوان GitHub Issue #1 برای اقدام دستی صاحب پروژه
 ## [2026-10-25] update | افزودن پنج قابلیت CLM شامل تعهدات، review انسانی، مقایسه نسخه قرارداد، audit export و trust/freshness مقررات؛ بازبینی duplicateهای wiki و flowهای قدیمی
+## [2026-08-22] update | افزودن اتاق تمرین قرارداد با پرونده‌های ساختگی، شبیه‌سازی اخطار و هزینه، و شواهد بندها

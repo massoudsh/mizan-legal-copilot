@@ -1,0 +1,25 @@
+.rehearsal { padding-bottom: 56px; }
+.rehearsal-intro { max-width: 760px; padding: 32px 0 18px; }
+.rehearsal-intro h1 { margin: 12px 0 0; font-size: clamp(2.1rem, 6vw, 4rem); line-height: 1.3; }
+.rehearsal-intro p { margin: 12px 0; color: var(--ink-soft); }
+.rehearsal-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark); font-size: .85rem; font-weight: 700; }
+.rehearsal-note { border-inline-start: 3px solid var(--teal); padding-inline-start: 12px; font-size: .9rem; }
+.rehearsal-controls:not([hidden]), .rehearsal-grid { display: grid; gap: 16px; }
+.rehearsal-controls:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rehearsal-controls label { display: grid; gap: 5px; font-weight: 700; }
+.rehearsal-controls select { width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.rehearsal-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin: 16px 0; padding: 14px 20px; border-radius: 12px; background: var(--teal-soft); color: var(--teal-dark); }
+.rehearsal-summary[data-late="true"] { background: #faeae6; color: #842e24; }
+.rehearsal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rehearsal-grid h2 { margin-top: 0; }
+.rehearsal-grid a { color: var(--teal-dark); }
+.rehearsal-list { margin-block: 10px 14px; padding-inline-start: 25px; }
+.rehearsal-list li { padding-block: 6px; border-bottom: 1px solid var(--line); }
+.rehearsal-evidence { grid-column: 1 / -1; }
+.rehearsal-evidence article { padding: 8px 16px; border-inline-start: 3px solid var(--line); }
+.rehearsal-evidence article:target { background: var(--teal-soft); border-color: var(--teal); }
+.rehearsal-evidence h3, .rehearsal-evidence blockquote { margin: 0; }
+.rehearsal :focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 3px; }
+@media (max-width: 700px) {
+  .rehearsal-controls:not([hidden]), .rehearsal-grid { grid-template-columns: 1fr; }
+}
