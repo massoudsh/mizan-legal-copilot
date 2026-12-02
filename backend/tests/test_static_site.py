@@ -33,8 +33,18 @@ def test_landing_and_dashboard_are_served_from_the_root():
     assert client.get("/dashboard.js").status_code == 200
 
 
+def test_contract_rehearsal_is_public_and_linked_from_the_homepage():
+    assert 'href="rehearsal.html"' in client.get("/").text
+    rehearsal = client.get("/rehearsal.html")
+    assert rehearsal.status_code == 200
+    assert "داده‌های ساختگی" in rehearsal.text
+    for asset in ("rehearsal.js", "rehearsal.css"):
+        assert asset in rehearsal.text
+        assert client.get(f"/{asset}").status_code == 200
+
+
 def test_source_and_test_files_are_not_exposed():
-    for path in ("/dashboard.test.cjs", "/README.md", "/package.json"):
+    for path in ("/dashboard.test.cjs", "/rehearsal.test.cjs", "/README.md", "/package.json"):
         assert client.get(path).status_code == 404
 
 

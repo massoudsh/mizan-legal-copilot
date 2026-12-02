@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>میزان | اتاق تمرین قرارداد</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="rehearsal.css">
+  <script src="rehearsal.js" defer></script>
+</head>
+<body class="admin-page">
+  <main class="container admin-shell rehearsal">
+    <header class="admin-header">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">م</span>میزان</a>
+      <a class="button button-outline button-small" href="dashboard.html">داشبورد سازمان</a>
+    </header>
+    <section class="rehearsal-intro" aria-labelledby="page-title">
+      <span class="rehearsal-badge">محیط آزمایشی · داده‌های ساختگی</span>
+      <h1 id="page-title">اتاق تمرین <span>قرارداد</span></h1>
+      <p>قبل از تصمیم واقعی، یک بار آن را تمرین کنید. ببینید تأخیر یک اقدام، مهلت اخطار، هزینه و مسیر تأیید را چگونه تغییر می‌دهد.</p>
+      <p class="rehearsal-note">همهٔ نام‌ها، بندها، مبالغ و سیاست‌های تأیید فرضی‌اند. این تمرین قراردادی را تغییر نمی‌دهد، اخطاری ارسال نمی‌کند و داده‌ای ذخیره نمی‌کند.</p>
+    </section>
+    <noscript><p>برای اجرای این تمرین، جاوااسکریپت را فعال کنید.</p></noscript>
+    <form id="rehearsal-controls" class="admin-card rehearsal-controls" hidden>
+      <label>پروندهٔ فرضی<select id="case"></select></label>
+      <label>تصمیم شما<select id="decision">
+        <option value="exit">ارسال اخطار عدم تمدید</option>
+        <option value="renew">برنامه‌ریزی برای تمدید</option>
+      </select></label>
+      <label>روز تا اقدام<select id="delay">
+        <option value="0">امروزِ سناریو</option>
+        <option value="7">۷ روز دیگر</option>
+        <option value="14">۱۴ روز دیگر</option>
+        <option value="30">۳۰ روز دیگر</option>
+      </select></label>
+    </form>
+    <section id="rehearsal-results" hidden aria-label="نتیجهٔ تمرین">
+      <div class="rehearsal-summary" role="status" id="summary"></div>
+      <div class="rehearsal-grid">
+        <article class="admin-card"><h2>۱. پنجرهٔ اخطار</h2><ol class="rehearsal-list" id="timeline"></ol><a href="#evidence-notice">شاهد: بند اخطار</a></article>
+        <article class="admin-card"><h2>۲. دومینوی تعهدات</h2><p>هر گام به تکمیل گام قبلی وابسته است.</p><ol class="rehearsal-list" id="obligations"></ol><a href="#evidence-handover">شاهد: بند تحویل</a></article>
+        <article class="admin-card"><h2>۳. دو مسیر هزینه</h2><p>مقایسه با فرض ثبات مبالغ و بدون مالیات یا هزینه‌های خارج از سناریو.</p><ul class="rehearsal-list" id="costs"></ul><a href="#evidence-cost">شاهد: بند هزینه</a></article>
+        <article class="admin-card"><h2>۴. مسیر تأیید داخلی</h2><p>ترتیب پیشنهادی بر اساس سیاست فرضی همین تمرین؛ هیچ تأییدی ثبت نمی‌شود.</p><ol class="rehearsal-list" id="approvals"></ol></article>
+        <article class="admin-card rehearsal-evidence"><h2>۵. میز شواهد</h2><p>نتیجه را با متن بندهای همان پرونده تطبیق دهید.</p><div id="evidence"></div></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
