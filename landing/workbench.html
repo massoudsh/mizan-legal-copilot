@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>میزان | میز کار تطبیق</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="rehearsal.css"><link rel="stylesheet" href="workbench.css">
+  <script src="workbench.js" defer></script>
+</head>
+<body class="admin-page">
+<main class="container admin-shell workbench">
+  <header class="admin-header"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">م</span>میزان</a><a href="dashboard.html">داشبورد سازمان</a></header>
+  <section class="rehearsal-intro"><span class="rehearsal-badge">پایلوت سازمانی</span><h1>میز کار <span>تطبیق</span></h1><p>از شاهد سند تا مسئول اقدام؛ تغییر مقررات، اخطار قرارداد و مغایرت پرداخت را در یک مسیر بررسی کنید.</p></section>
+  <form id="workbench-login" class="admin-login"><label>توکن سازمان<input name="token" type="password" required autocomplete="off"></label><button class="button button-primary">ورود</button></form>
+  <p id="workbench-status" role="status"></p>
+  <div id="workbench-content" hidden>
+    <div class="workbench-toolbar"><span id="identity"></span><button id="sign-out" type="button" class="button button-outline button-small">خروج</button></div>
+    <section class="admin-card" aria-labelledby="impact-title">
+      <h2 id="impact-title">۱. بررسی اثر مقررات</h2><p>دو نسخهٔ ثبت‌شده از یک مقرره را انتخاب کنید. فهرست به منابع رسمی دامنهٔ پایلوت محدود است؛ انطباق نسخه‌ها و اثر حقوقی مستلزم بررسی انسانی است.</p>
+      <form data-action="impact/preview" id="impact-form"><label>نسخهٔ قبلی<select name="previous_id" required></select></label><label>نسخهٔ جدید<select name="current_id" required></select></label><label>عبارت‌های اثر (با ویرگول جدا کنید)<input name="terms" required maxlength="810"></label><button class="button button-primary">بررسی اثر</button></form>
+      <div id="impact/preview-result" aria-live="polite"></div>
+      <form id="impact-confirm" data-action="impact/confirm" hidden><label>نسخهٔ قرارداد<select name="contract_id" required></select></label><label>ایمیل مسئول<input name="owner_email" type="email" required></label><label>مهلت بررسی (میلادی)<input name="due_on" type="date" required></label><label class="workbench-check"><input type="checkbox" name="verified" required> تطابق نسخه‌ها و اثر پیشنهادی را بررسی کردم</label><button class="button button-primary">تأیید و ثبت وظیفه</button></form><div id="impact/confirm-result" aria-live="polite"></div>
+    </section>
+    <section class="admin-card" data-write aria-labelledby="intake-title">
+      <h2 id="intake-title">۲. بازبینی استخراج فارسی</h2><p>مبلغ و تاریخ را از روی شاهد کنترل کنید. هیچ خروجی این بخش خودکار ذخیره یا تأیید نمی‌شود.</p>
+      <form data-action="intake"><label>سند PDF، Word، تصویر یا متن<input type="file" name="file" accept=".pdf,.docx,.png,.jpeg,.jpg,.tif,.tiff,.bmp,.webp,.txt,.md" required></label><button class="button button-primary">استخراج و نمایش شاهد</button></form><div id="intake-result" aria-live="polite"></div>
+    </section>
+    <section class="admin-card" aria-labelledby="renewal-title">
+      <h2 id="renewal-title">۳. اخطارها و تمدیدهای واقعی</h2><p>یادآوری‌های داخل میز کار بر اساس مهلت اخطار و به وقت تهران نمایش داده می‌شوند. ایمیل یا اخطار بیرونی ارسال نمی‌شود.</p>
+      <form data-action="renewals" data-write id="renewal-form"><label>شناسه قرارداد<input name="contract_key" maxlength="120" required></label><label>نسخه<input name="version" maxlength="100" required></label><label>پایان قرارداد (میلادی)<input name="term_end" type="date" required></label><label>فاصلهٔ اخطار (روز تقویمی)<input name="notice_days" type="number" min="0" max="730" required></label><label>متن دقیق بند اخطار<textarea name="evidence" minlength="8" maxlength="1000" required></textarea></label><label class="workbench-check"><input type="checkbox" name="verified" required> بند و تاریخ‌ها را از روی نسخهٔ قرارداد تأیید کردم</label><label>ایمیل مسئول<input name="owner_email" type="email" required></label><button class="button button-primary">ثبت مهلت</button></form>
+      <div id="renewals-result" aria-live="polite"></div><button id="refresh-renewals" type="button" class="button button-outline button-small">تازه‌سازی یادآوری‌ها</button><ul id="renewal-list" class="rehearsal-list"></ul>
+    </section>
+    <section class="admin-card" data-write aria-labelledby="redline-title">
+      <h2 id="redline-title">۴. اصلاح با ردگیری تغییرات Word</h2><p>یک عبارت ساده و یکتا را اصلاح کنید. فایل اصلی دست‌نخورده می‌ماند؛ متن جایگزین خالی به معنی حذف است.</p>
+      <form data-action="redline"><label>نسخهٔ Word<input name="file" type="file" accept=".docx" required></label><label>عبارت اصلی<input name="old" maxlength="1000" required></label><label>عبارت جایگزین<input name="new" maxlength="1000"></label><button class="button button-primary">دریافت Word اصلاح‌شده</button></form><div id="redline-result" aria-live="polite"></div>
+    </section>
+    <section class="admin-card" data-write aria-labelledby="finance-title">
+      <h2 id="finance-title">۵. تطبیق پرداخت‌ها</h2><p>دو CSV با کدگذاری UTF-8 و ستون‌های «شناسه قرارداد»، «مرحله»، «مبلغ تومان» بارگذاری کنید. نتیجه فقط پیش‌نمایش است و به نرم‌افزار مالی چیزی ارسال نمی‌شود.</p>
+      <form data-action="reconciliation"><label>مراحل مصوب<input name="approved" type="file" accept=".csv,text/csv" required></label><label>پرداخت‌های ثبت‌شده<input name="actual" type="file" accept=".csv,text/csv" required></label><button class="button button-primary">نمایش مغایرت‌ها</button></form><div id="reconciliation-result" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

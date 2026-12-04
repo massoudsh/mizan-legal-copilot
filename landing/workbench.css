@@ -1,0 +1,17 @@
+.workbench { padding-bottom: 48px; }
+.workbench [hidden] { display: none !important; }
+.workbench-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-block: 12px; }
+.workbench .admin-card { margin-block: 16px; }
+.workbench .admin-card form:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 16px; }
+.workbench form label { display: grid; flex: 1 1 180px; min-width: 0; gap: 4px; }
+.workbench input:not([type=checkbox]), .workbench select, .workbench textarea { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.workbench textarea { resize: vertical; }
+.workbench label.workbench-check { display: flex; align-items: center; justify-content: start; gap: 8px; }
+.workbench-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.workbench pre { max-height: 18rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: var(--paper); font: inherit; }
+.workbench blockquote { margin-inline: 0; padding-inline-start: 10px; border-inline-start: 3px solid var(--line); overflow-wrap: anywhere; }
+.workbench img { display: block; max-width: 100%; max-height: 24rem; object-fit: contain; }
+.workbench a { color: var(--teal-dark); }
+.workbench-table { overflow: auto; }
+.workbench-table th, .workbench-table td { min-width: 90px; padding: 7px; border-bottom: 1px solid var(--line); text-align: start; }
+@media (max-width: 700px) { .workbench-split { grid-template-columns: minmax(0, 1fr); } }

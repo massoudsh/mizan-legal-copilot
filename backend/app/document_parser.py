@@ -63,16 +63,20 @@ def _ocr_image_bytes(content: bytes) -> str:
 
 
 def _ocr_pdf(content: bytes) -> str:
+    return "\n".join(_ocr_pdf_pages(content)).strip()
+
+
+def _ocr_pdf_pages(content: bytes, limit: int = OCR_MAX_PAGES) -> list[str]:
     try:
         import pytesseract
         from pdf2image import convert_from_bytes
     except ImportError:
         logger.warning("OCR dependencies are not installed")
-        return ""
+        return []
 
     try:
-        pages = convert_from_bytes(content, last_page=OCR_MAX_PAGES)
-        return "\n".join(pytesseract.image_to_string(page, lang=OCR_LANGUAGES) for page in pages).strip()
+        pages = convert_from_bytes(content, last_page=limit, timeout=30)
+        return [pytesseract.image_to_string(page, lang=OCR_LANGUAGES, timeout=10) for page in pages]
     except Exception:
         logger.warning("PDF OCR failed", exc_info=True)
-        return ""
+        return []
