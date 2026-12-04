@@ -17,6 +17,7 @@ from app import storage
 from app.auth import Principal, Role, new_token, require_role, token_digest
 from app.document_parser import UnsupportedFileTypeError, extract_text
 from app.rate_limit import enforce_rate_limit
+from app.workbench import UPLOAD_LIMIT, router as workbench_router
 from app.risk_engine import analyze_document
 from app.observability import configure_telemetry
 from app.crypto import _fernet
@@ -52,6 +53,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Mizan API", version="0.2.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in origins.split(",") if x.strip()] or ["http://localhost:3000"], allow_credentials=False, allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type", "Authorization", "X-API-Key"])
 configure_telemetry(app)
+app.include_router(workbench_router)
 
 
 @app.middleware("http")
@@ -65,9 +67,13 @@ async def add_security_headers(request: Request, call_next):
 
 @app.middleware("http")
 async def limit_upload_size(request: Request, call_next):
-    if request.method == "POST" and request.url.path == "/analyze":
+    path = request.url.path
+    limit = (MAX_UPLOAD_BYTES if path == "/analyze" else
+             2 * UPLOAD_LIMIT + 64 * 1024 if path == "/workbench/reconciliation" else
+             UPLOAD_LIMIT + 64 * 1024 if path in {"/workbench/intake", "/workbench/redline"} else None)
+    if request.method == "POST" and limit is not None:
         try:
-            if int(request.headers.get("content-length", "0")) > MAX_UPLOAD_BYTES:
+            if int(request.headers.get("content-length", "0")) > limit:
                 return JSONResponse(status_code=413, content={"detail": "حجم فایل بیش از حد مجاز است."})
         except ValueError:
             pass

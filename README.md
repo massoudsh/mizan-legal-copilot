@@ -95,6 +95,16 @@ Open `/rehearsal.html` from the homepage. Pick a fictional Persian cloud-support
 
 This is a deterministic, browser-only sandbox. It needs no account or API calls, stores nothing, and does not send notices, record approvals, or modify live contracts. The cases, amounts, clauses, and policies are illustrative, not legal or market data.
 
+## Iran Compliance Workbench (pilot)
+
+Open `/workbench.html` from the homepage and sign in with an organization token. Analysts, admins, and owners can confirm tasks or process files; viewers can preview regulatory impact and see renewal reminders. The underlying contract versions are registered through `/contract-versions`.
+
+- **Regulatory impact:** Register two versions of the same circular using the existing regulation ingestion flow. The pilot accepts registered HTTPS source links on `law.tamin.ir` and `dotic.ir`, compares the selected texts, and suggests affected contracts from reviewer-supplied terms. The link does not authenticate the ingested text; reviewers verify the source and version pairing before creating a tenant task.
+- **Verified Persian intake:** Upload a document to review amounts, dates and contract references against page/line evidence. The preview does not save the source file or approve dates automatically. PDF text is extracted per page, with OCR fallback for blank pages when installed.
+- **Renewals:** Confirm a source clause, term end and notice period against a stored version. A tenant obligation is assigned to an internal owner. Workbench shows 30-day, 7-day, due and overdue stages and exports an optional calendar event with alerts. No email or external notice is sent.
+- **Word:** Upload a `.docx` and specify one exact phrase and its replacement. The output contains native tracked changes; the original is unchanged. Ambiguous phrases and edits spanning multiple Word runs are rejected.
+- **Reconciliation:** Compare two UTF-8 CSV files with columns `contract_key,milestone,amount_toman` (or `شناسه قرارداد,مرحله,مبلغ تومان`). One approved row per contract/milestone is required; actual payments may have multiple rows. Results are read-only and no ERP connection is required. No file or result is persisted.
+
 ## بررسی ساختار repository
 
 `docs/wiki/` مستندات commit‌شدهٔ repository است و `.noqte/wiki/` context اجرایی پنل؛ این دو نقش متفاوت دارند و حذف یکی بدون مهاجرت integrationها خطرناک است.

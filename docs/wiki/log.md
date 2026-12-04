@@ -8,3 +8,4 @@
 ## [2026-08-16] update | فایل `.github/workflows/ci.yml` push نشد چون توکن فعلی scope گیت‌هابی `workflow` ندارد (رد شد با «refusing to allow an OAuth App ... without workflow scope»)؛ فایل محلی موجود است، ثبت شد به‌عنوان GitHub Issue #1 برای اقدام دستی صاحب پروژه
 ## [2026-10-25] update | افزودن پنج قابلیت CLM شامل تعهدات، review انسانی، مقایسه نسخه قرارداد، audit export و trust/freshness مقررات؛ بازبینی duplicateهای wiki و flowهای قدیمی
 ## [2026-08-22] update | افزودن اتاق تمرین قرارداد با پرونده‌های ساختگی، شبیه‌سازی اخطار و هزینه، و شواهد بندها
+## [2026-08-22] update | افزودن میز کار تطبیق با بررسی اثر مقررات، استخراج مستند، یادآوری تمدید، ردگیری Word و تطبیق CSV

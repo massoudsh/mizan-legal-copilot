@@ -40,6 +40,11 @@
 - CI (`.github/workflows/ci.yml`) + `backend/Dockerfile` + `docker-compose.yml` (ریشهٔ ریپو، با healthcheck روی `/health`) اضافه شدند.
 - محدودیت طول سند برای LLM: فقط ۱۲٬۰۰۰ کاراکتر اول متن استخراج‌شده به مدل ارسال می‌شود (`risk_engine.py`) — در README مستند شده.
 
+## Iran Compliance Workbench
+- `/workbench/impact` compares selected versions with registered official-source links; analyst confirmation creates a tenant task with evidence. Link allowlisting does not authenticate the ingested text.
+- `/workbench/renewals` stores reviewer-confirmed notice cutoffs and provides status bands and an `.ics` reminder. The stored contract version must contain the quoted clause.
+- Intake, tracked Word changes and CSV reconciliation process files without persisting them. See `backend/app/workbench.py` and `backend/app/workbench_files.py`.
+
 ## منابع کد
 - `backend/app/main.py` — endpoint `/analyze`، middleware `reject_oversized_uploads`
 - `backend/app/main.py` — endpoint `/health`
