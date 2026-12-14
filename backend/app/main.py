@@ -332,8 +332,13 @@ def dashboard(principal: Principal = Depends(require_role(Role.OWNER, Role.ADMIN
 def _landing_directory() -> Path | None:
     """Locate the static site relative to a repo checkout or the container image."""
     configured = os.getenv("MIZAN_LANDING_DIR")
-    candidates = [Path(configured)] if configured else []
-    candidates.extend([Path(__file__).resolve().parents[1] / "landing", Path(__file__).resolve().parents[2] / "landing"])
+    if configured:
+        directory = Path(configured)
+        if not (directory / "index.html").is_file():
+            raise RuntimeError(f"MIZAN_LANDING_DIR does not contain index.html: {directory}")
+        return directory
+    root = Path(__file__).resolve()
+    candidates = (root.parents[1] / "landing", root.parents[2] / "landing")
     return next((path for path in candidates if (path / "index.html").is_file()), None)
 
 

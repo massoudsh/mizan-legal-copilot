@@ -37,7 +37,7 @@
 ## قراردادها / Edge cases
 - محدودیت حجم آپلود اکنون **دو لایه** است: (۱) middleware سطح ASGI (`reject_oversized_uploads`) هدر `Content-Length` را قبل از پارس‌شدن بدنه‌ی multipart توسط Starlette چک می‌کند و در صورت عبور از `MIZAN_MAX_UPLOAD_BYTES` بلافاصله 413 برمی‌گرداند — بدون این‌که بدنه اصلاً خوانده/بافر شود؛ (۲) چک دوم بعد از `await file.read()` در خود endpoint، به‌عنوان دفاع‌درعمق برای کلاینت‌هایی که `Content-Length` نمی‌فرستند (مثلاً chunked transfer-encoding).
 - بدون rate-limit — فاز بعد.
-- CI (`.github/workflows/ci.yml`) + `backend/Dockerfile` + `docker-compose.yml` (ریشهٔ ریپو، با healthcheck روی `/health`) اضافه شدند.
+- Docker از ریشهٔ مخزن build می‌شود و Compose مسیر `/app/landing` را مشخص می‌کند. مسیر صریح بدون `index.html` باعث خطای راه‌اندازی می‌شود. healthcheck تصویر، API و سه صفحهٔ اصلی و فایل‌های CSS/JS را بررسی می‌کند.
 - محدودیت طول سند برای LLM: فقط ۱۲٬۰۰۰ کاراکتر اول متن استخراج‌شده به مدل ارسال می‌شود (`risk_engine.py`) — در README مستند شده.
 
 ## Iran Compliance Workbench

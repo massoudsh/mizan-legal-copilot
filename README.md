@@ -135,7 +135,7 @@ Frontend tests (no browser required), from the project root: `node --test landin
 
 ## Docker
 
-One image serves the API, the landing page at `/`, and the dashboard at `/dashboard.html`, so the demo form posts same-origin without CORS.
+One image serves the API and the original frontend: the landing page at `/`, the dashboard at `/dashboard.html`, and the contract rehearsal at `/rehearsal.html`. No separate frontend container or build is needed.
 
 ### Run it
 
@@ -145,7 +145,19 @@ docker compose up --build -d
 curl -fsS http://localhost:8000/health
 ```
 
-Open <http://localhost:8000> for the site and <http://localhost:8000/dashboard.html> for the dashboard. Set `MIZAN_PORT` to publish a different host port.
+Use the Docker host's published port (8000 by default) and open `/` for the landing page. Set `MIZAN_PORT` to publish a different port.
+
+### If the API works but the frontend is missing
+
+Use the updated `main` checkout and rebuild from the repository root, not from `backend/`. A running container does not pick up a new checkout automatically:
+
+```bash
+docker compose up -d --build --force-recreate api
+docker compose ps api
+docker compose exec api python -m app.container_health
+```
+
+The image health check now verifies the API, all three original pages, and their CSS/JavaScript. If the published port is already in use, stop the old container or choose a different `MIZAN_PORT`. Keep your existing Compose project name if you intend to reuse its named volume; don't delete the volume to refresh the image.
 
 SQLite lives in the `mizan-data` volume at `/data/mizan.db`, so `docker compose down` keeps data; `docker compose down -v` deletes it.
 

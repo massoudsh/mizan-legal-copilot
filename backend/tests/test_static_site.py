@@ -2,6 +2,11 @@
 
 import os
 import sys
+from contextlib import nullcontext
+from email.message import Message
+from types import SimpleNamespace
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 os.environ["ENVIRONMENT"] = "development"
@@ -9,7 +14,8 @@ os.environ["MIZAN_API_KEY"] = "test-secret-key"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.main import LANDING_DIR, app  # noqa: E402
+from app import container_health  # noqa: E402
+from app.main import LANDING_DIR, _landing_directory, app  # noqa: E402
 
 client = TestClient(app)
 
@@ -17,6 +23,41 @@ client = TestClient(app)
 def test_landing_directory_is_discovered():
     assert LANDING_DIR is not None
     assert (LANDING_DIR / "index.html").is_file()
+
+
+def test_configured_landing_directory_is_required(monkeypatch, tmp_path):
+    monkeypatch.setenv("MIZAN_LANDING_DIR", str(tmp_path))
+    with pytest.raises(RuntimeError, match="does not contain index.html"):
+        _landing_directory()
+    (tmp_path / "index.html").write_text("<html></html>")
+    assert _landing_directory() == tmp_path
+
+
+def test_image_healthcheck_probes_the_existing_frontend(monkeypatch):
+    def open_from_app(url, *, timeout):
+        assert url.startswith(container_health.ORIGIN)
+        response = client.get(url.removeprefix(container_health.ORIGIN))
+        headers = Message()
+        headers["Content-Type"] = response.headers.get("content-type", "application/octet-stream")
+        return patch_response(response.status_code, headers, response.content)
+
+    monkeypatch.setattr(container_health, "urlopen", open_from_app)
+    container_health.check()
+
+    def api_only(url, *, timeout):
+        if url.endswith("/health"):
+            return open_from_app(url, timeout=timeout)
+        headers = Message()
+        headers["Content-Type"] = "application/json"
+        return patch_response(404, headers, b'{"detail":"Not Found"}')
+
+    monkeypatch.setattr(container_health, "urlopen", api_only)
+    with pytest.raises(RuntimeError, match="Unexpected response for /$"):
+        container_health.check()
+
+
+def patch_response(status, headers, body):
+    return nullcontext(SimpleNamespace(status=status, headers=headers, read=lambda size: body[:size]))
 
 
 def test_landing_and_dashboard_are_served_from_the_root():
