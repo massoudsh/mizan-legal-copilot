@@ -5,6 +5,7 @@ import sys
 from contextlib import nullcontext
 from email.message import Message
 from types import SimpleNamespace
+from urllib.error import HTTPError, URLError
 
 import pytest
 
@@ -54,6 +55,28 @@ def test_image_healthcheck_probes_the_existing_frontend(monkeypatch):
     monkeypatch.setattr(container_health, "urlopen", api_only)
     with pytest.raises(RuntimeError, match="Unexpected response for /$"):
         container_health.check()
+
+
+def test_startup_probe_retries_connection_refused_only(monkeypatch):
+    attempts = []
+    delays = []
+
+    def opening(url, *, timeout):
+        attempts.append(url)
+        if len(attempts) == 1:
+            raise URLError(ConnectionRefusedError("not listening"))
+        if url.endswith("/health"):
+            headers = Message()
+            headers["Content-Type"] = "application/json"
+            return patch_response(200, headers, b'{"status":"ok"}')
+        raise HTTPError(url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(container_health, "urlopen", opening)
+    monkeypatch.setattr(container_health, "sleep", delays.append)
+    with pytest.raises(RuntimeError, match=r"^/: HTTP 404$"):
+        container_health.wait_for_startup(30)
+    assert attempts == [container_health.ORIGIN + path for path in ("/health", "/health", "/")]
+    assert delays == [1]
 
 
 def patch_response(status, headers, body):

@@ -152,10 +152,10 @@ Use the Docker host's published port (8000 by default) and open `/` for the land
 Use the updated `main` checkout and rebuild from the repository root, not from `backend/`. A running container does not pick up a new checkout automatically:
 
 ```bash
-docker compose up -d --build --force-recreate api
-docker compose ps api
-docker compose exec api python -m app.container_health
+git pull --ff-only && docker compose up -d --build --force-recreate --wait --wait-timeout 60 api
 ```
+
+The `&&` prevents rebuilding stale code if the Git fetch fails. `--wait` waits for the image health check rather than stopping at “Started.” If the service does not become healthy, run `docker compose ps -a api` and `docker compose logs --tail=80 api`. To check an existing container by hand, run `docker compose exec api python -m app.container_health --wait 30` on the updated image.
 
 The image health check now verifies the API, all three original pages, and their CSS/JavaScript. If the published port is already in use, stop the old container or choose a different `MIZAN_PORT`. Keep your existing Compose project name if you intend to reuse its named volume; don't delete the volume to refresh the image.
 
