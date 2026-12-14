@@ -95,15 +95,29 @@ Open `/rehearsal.html` from the homepage. Pick a fictional Persian cloud-support
 
 This is a deterministic, browser-only sandbox. It needs no account or API calls, stores nothing, and does not send notices, record approvals, or modify live contracts. The cases, amounts, clauses, and policies are illustrative, not legal or market data.
 
-## Iran Compliance Workbench (pilot)
+## Iran Compliance Workbench (API only, pilot)
 
-Open `/workbench.html` from the homepage and sign in with an organization token. Analysts, admins, and owners can confirm tasks or process files; viewers can preview regulatory impact and see renewal reminders. The underlying contract versions are registered through `/contract-versions`.
+This pilot is backend-only: it ships no page or JavaScript bundle. Call it with an organization bearer token. Analysts, admins, and owners can confirm tasks or process files; viewers can preview regulatory impact and see renewal reminders. Contract versions are registered through `POST /contract-versions`.
 
-- **Regulatory impact:** Register two versions of the same circular using the existing regulation ingestion flow. The pilot accepts registered HTTPS source links on `law.tamin.ir` and `dotic.ir`, compares the selected texts, and suggests affected contracts from reviewer-supplied terms. The link does not authenticate the ingested text; reviewers verify the source and version pairing before creating a tenant task.
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /workbench/impact/sources` | Registered regulations from the official-source allowlist. |
+| `POST /workbench/impact/preview` | Text diff plus contracts whose wording matches reviewer-supplied terms. |
+| `POST /workbench/impact/confirm` | Creates one tenant obligation with evidence and an owner. |
+| `POST /workbench/renewals` | Stores a reviewer-confirmed notice cutoff tied to a stored contract version. |
+| `GET /workbench/renewals` | Open reminders with 30-day, 7-day, due, and overdue stages. |
+| `GET /workbench/renewals/{id}/calendar` | Downloadable `.ics` event with 30/7/1-day alerts. |
+| `POST /workbench/intake` | Persian field extraction with page/line evidence; nothing is saved. |
+| `POST /workbench/redline` | Returns a `.docx` with native tracked changes. |
+| `POST /workbench/reconciliation` | Read-only comparison of approved milestones and recorded payments. |
+
+Pilot boundaries:
+
+- **Regulatory impact:** Register two versions of the same circular through the existing regulation ingestion flow. The allowlist covers `law.tamin.ir` and `dotic.ir`; matching the host does not authenticate the ingested text, so reviewers must verify the source and version pairing before confirming.
 - **Verified Persian intake:** Upload a document to review amounts, dates and contract references against page/line evidence. The preview does not save the source file or approve dates automatically. PDF text is extracted per page, with OCR fallback for blank pages when installed.
-- **Renewals:** Confirm a source clause, term end and notice period against a stored version. A tenant obligation is assigned to an internal owner. Workbench shows 30-day, 7-day, due and overdue stages and exports an optional calendar event with alerts. No email or external notice is sent.
-- **Word:** Upload a `.docx` and specify one exact phrase and its replacement. The output contains native tracked changes; the original is unchanged. Ambiguous phrases and edits spanning multiple Word runs are rejected.
-- **Reconciliation:** Compare two UTF-8 CSV files with columns `contract_key,milestone,amount_toman` (or `شناسه قرارداد,مرحله,مبلغ تومان`). One approved row per contract/milestone is required; actual payments may have multiple rows. Results are read-only and no ERP connection is required. No file or result is persisted.
+- **Renewals:** The quoted clause must exist verbatim in the stored version. Reminders are returned by the API and can be exported as a calendar file; no email or external notice is sent.
+- **Word:** One exact phrase per request. Ambiguous phrases and edits spanning multiple Word runs are rejected, and the original file is unchanged.
+- **Reconciliation:** Two UTF-8 CSV files with columns `contract_key,milestone,amount_toman` (or `شناسه قرارداد,مرحله,مبلغ تومان`). One approved row per contract/milestone is required; actual payments may repeat. No ERP connection is required and no file or result is persisted.
 
 ## بررسی ساختار repository
 

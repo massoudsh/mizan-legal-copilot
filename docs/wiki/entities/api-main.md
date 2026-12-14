@@ -41,6 +41,7 @@
 - محدودیت طول سند برای LLM: فقط ۱۲٬۰۰۰ کاراکتر اول متن استخراج‌شده به مدل ارسال می‌شود (`risk_engine.py`) — در README مستند شده.
 
 ## Iran Compliance Workbench
+- Backend-only: no page, JavaScript bundle, or homepage link is shipped for this pilot.
 - `/workbench/impact` compares selected versions with registered official-source links; analyst confirmation creates a tenant task with evidence. Link allowlisting does not authenticate the ingested text.
 - `/workbench/renewals` stores reviewer-confirmed notice cutoffs and provides status bands and an `.ics` reminder. The stored contract version must contain the quoted clause.
 - Intake, tracked Word changes and CSV reconciliation process files without persisting them. See `backend/app/workbench.py` and `backend/app/workbench_files.py`.

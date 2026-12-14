@@ -117,8 +117,7 @@ def test_finance_reconciliation_is_read_only_and_handles_partial_payments():
     assert client.get('/obligations', headers=admin).json() == []
 
 
-def test_workbench_static_assets_are_available():
-    assert 'href="workbench.html"' in client.get('/').text
-    assert 'workbench.js' in client.get('/workbench.html').text
-    assert client.get('/workbench.js').status_code == 200
-    assert client.get('/workbench.css').status_code == 200
+def test_workbench_has_no_frontend_entrypoint():
+    assert client.get('/workbench.html').status_code == 404
+    assert client.get('/workbench.js').status_code == 404
+    assert 'workbench.html' not in client.get('/').text
