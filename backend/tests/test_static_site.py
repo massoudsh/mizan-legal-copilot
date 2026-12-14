@@ -107,6 +107,16 @@ def test_contract_rehearsal_is_public_and_linked_from_the_homepage():
         assert client.get(f"/{asset}").status_code == 200
 
 
+def test_decision_lab_is_linked_and_served_in_persian():
+    for path in ("/", "/rehearsal.html"):
+        assert 'href="scenario-lab.html"' in client.get(path).text
+    page = client.get("/scenario-lab.html")
+    assert page.status_code == 200
+    assert 'lang="fa" dir="rtl"' in page.text
+    assert "منبع و فرض‌های شبیه‌سازی" in page.text
+    assert client.get("/scenario-lab.test.cjs").status_code == 404
+
+
 def test_source_and_test_files_are_not_exposed():
     for path in ("/dashboard.test.cjs", "/rehearsal.test.cjs", "/README.md", "/package.json"):
         assert client.get(path).status_code == 404

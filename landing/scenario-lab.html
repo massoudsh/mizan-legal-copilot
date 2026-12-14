@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>میزان | آزمایشگاه تصمیم سازمانی</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="rehearsal.css">
+  <link rel="stylesheet" href="scenario-lab.css">
+  <script src="scenario-lab.js" defer></script>
+</head>
+<body class="admin-page">
+  <main class="container admin-shell scenario-lab">
+    <header class="admin-header">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">م</span>میزان</a>
+      <a class="button button-outline button-small" href="rehearsal.html">اتاق تمرین قرارداد</a>
+    </header>
+    <section class="rehearsal-intro" aria-labelledby="page-title">
+      <span class="rehearsal-badge">آزمایشگاه · بدون نیاز به ورود</span>
+      <h1 id="page-title">آزمایشگاه <span>تصمیم سازمانی</span></h1>
+      <p>یک پرونده و یک فرض را تغییر دهید. دو مسیر تصمیم، نتیجه و اقدام بعدی را کنار هم ببینید.</p>
+      <p class="rehearsal-note">منابع عمومی واقعی‌اند؛ پرونده‌ها، اعداد عملیاتی و اقدامات مدل‌شده فرضی‌اند. این تمرین جایگزین بررسی حقوقی یا عملیاتی نیست و چیزی ارسال یا ذخیره نمی‌کند.</p>
+    </section>
+    <noscript><p>برای اجرای آزمایشگاه، جاوااسکریپت را فعال کنید.</p></noscript>
+    <section id="lab" hidden aria-label="شبیه‌ساز سازمانی">
+      <div class="admin-card lab-controls">
+        <label for="lab-case">پروندهٔ سازمانی<select id="lab-case"></select></label>
+        <label for="lab-value"><span id="lab-factor"></span><output id="lab-value-text" for="lab-value"></output><input id="lab-value" type="range"></label>
+        <button id="lab-reset" class="button button-outline" type="button">بازگشت به فرض اولیه</button>
+      </div>
+      <article class="lab-story"><span class="eyebrow" id="lab-team"></span><h2 id="lab-title"></h2><p id="lab-story"></p></article>
+      <div id="lab-results" class="lab-comparison" aria-label="مقایسهٔ دو تصمیم"></div>
+      <p id="lab-status" class="lab-status" role="status"></p>
+      <details class="admin-card lab-sources" open>
+        <summary>منبع و فرض‌های شبیه‌سازی</summary>
+        <p><strong>آنچه در منبع آمده:</strong> <span id="lab-fact"></span> <a id="lab-source"></a></p>
+        <p><strong>آنچه اینجا فرض شده:</strong> <span id="lab-assumption"></span></p>
+      </details>
+      <button id="lab-export" type="button" class="button button-primary">دریافت خلاصهٔ تصمیم</button>
+    </section>
+  </main>
+</body>
+</html>

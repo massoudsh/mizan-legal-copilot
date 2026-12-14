@@ -41,7 +41,7 @@ a { color: inherit; }
 .hero h1 { margin: 18px 0 22px; color: var(--ink); font-size: clamp(2.8rem, 5.5vw, 5rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.05em; }
 h1 span, h2 span { color: var(--teal); }
 .hero-lead { max-width: 600px; margin: 0; color: var(--ink-soft); font-size: 1.08rem; line-height: 2.05; }
-.hero-actions { display: flex; align-items: center; gap: 26px; margin-top: 32px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 32px; }
 .text-link { font-weight: 700; }
 .hero-note { display: flex; align-items: center; gap: 8px; margin-top: 27px; color: var(--muted); font-size: 0.78rem; }
 .check-icon { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); font-size: 0.72rem; font-weight: 800; }

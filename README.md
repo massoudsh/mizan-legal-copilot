@@ -95,6 +95,10 @@ Open `/rehearsal.html` from the homepage. Pick a fictional Persian cloud-support
 
 This is a deterministic, browser-only sandbox. It needs no account or API calls, stores nothing, and does not send notices, record approvals, or modify live contracts. The cases, amounts, clauses, and policies are illustrative, not legal or market data.
 
+## Organizational Decision Lab
+
+Open `/scenario-lab.html` from the homepage or Contract Rehearsal. Four interactive cases compare two organizational decisions: contractor clearance (Iranian Social Security Law Article 38), breach notification (GDPR Article 33), service recovery (NIST RTO), and cargo delivery (ICC FCA). Each case separates its public reference from fictional assumptions and exports a local UTF-8 decision brief. No account, external requests, or persistent storage are needed for simulation.
+
 ## Iran Compliance Workbench (API only, pilot)
 
 This pilot is backend-only: it ships no page or JavaScript bundle. Call it with an organization bearer token. Analysts, admins, and owners can confirm tasks or process files; viewers can preview regulatory impact and see renewal reminders. Contract versions are registered through `POST /contract-versions`.
@@ -157,7 +161,7 @@ git pull --ff-only && docker compose up -d --build --force-recreate --wait --wai
 
 The `&&` prevents rebuilding stale code if the Git fetch fails. `--wait` waits for the image health check rather than stopping at “Started.” If the service does not become healthy, run `docker compose ps -a api` and `docker compose logs --tail=80 api`. To check an existing container by hand, run `docker compose exec api python -m app.container_health --wait 30` on the updated image.
 
-The image health check now verifies the API, all three original pages, and their CSS/JavaScript. If the published port is already in use, stop the old container or choose a different `MIZAN_PORT`. Keep your existing Compose project name if you intend to reuse its named volume; don't delete the volume to refresh the image.
+The image health check verifies the API, frontend pages (including the Decision Lab), and their CSS/JavaScript. If the published port is already in use, stop the old container or choose a different `MIZAN_PORT`. Keep your existing Compose project name if you intend to reuse its named volume; don't delete the volume to refresh the image.
 
 SQLite lives in the `mizan-data` volume at `/data/mizan.db`, so `docker compose down` keeps data; `docker compose down -v` deletes it.
 
