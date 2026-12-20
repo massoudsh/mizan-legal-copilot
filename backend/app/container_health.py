@@ -14,6 +14,7 @@ EXPECTED_TYPES = {
     "/styles.css": {"text/css"},
     "/rehearsal.css": {"text/css"},
     "/dashboard.js": {"text/javascript", "application/javascript"},
+    "/intake.js": {"text/javascript", "application/javascript"},
     "/rehearsal.js": {"text/javascript", "application/javascript"},
     "/scenario-lab.html": {"text/html"},
     "/scenario-lab.css": {"text/css"},

@@ -123,6 +123,22 @@ Pilot boundaries:
 - **Word:** One exact phrase per request. Ambiguous phrases and edits spanning multiple Word runs are rejected, and the original file is unchanged.
 - **Reconciliation:** Two UTF-8 CSV files with columns `contract_key,milestone,amount_toman` (or `شناسه قرارداد,مرحله,مبلغ تومان`). One approved row per contract/milestone is required; actual payments may repeat. No ERP connection is required and no file or result is persisted.
 
+## صندوق درخواست‌های حقوقی
+
+در `/dashboard.html` با نقش `owner`، `admin` یا `analyst` وارد شوید. برای یک تمرین با دادهٔ ساختگی، درخواست «بررسی شرط تحویل محمولهٔ نمونه» را با موضوع قرارداد و اولویت فوری ثبت کنید. مدیر آن را به یک مسئول ارجاع می‌دهد؛ مسئول می‌تواند اطلاعات تکمیلی بخواهد و پس از پاسخ ثبت‌کننده، بررسی را با یادداشت نتیجه ببندد. در صورت نیاز، شناسه و نسخهٔ یک قرارداد ثبت‌شده در همان سازمان را پیوند دهید.
+
+| مسیر | کاربرد |
+| --- | --- |
+| `POST /legal-requests` | ثبت عنوان، شرح، موضوع، اولویت و نسخهٔ اختیاری قرارداد |
+| `GET /legal-requests` | صف صفحه‌بندی‌شده با فیلتر `status` و مرتب‌سازی موارد باز بر اساس سررسید |
+| `GET /legal-requests/assignees` | فهرست افراد قابل‌ارجاع در همان سازمان، فقط مدیران |
+| `GET /legal-requests/{id}` | شرح و تاریخچهٔ مرتب‌شده به ترتیب تغییر |
+| `PUT /legal-requests/{id}` | اقدام `assign`، `request_info`، `provide_info` یا `resolve` با `revision` فعلی؛ نسخهٔ قدیمی `409` می‌گیرد |
+
+تحلیلگر فقط درخواست‌های خودش یا موارد ارجاع‌شده به خودش را می‌بیند؛ مدیران صف همان سازمان را می‌بینند و نقش `viewer` به صندوق دسترسی ندارد. تنها مسئول فعلی نتیجه را ثبت می‌کند. مهلت‌های ۲۴، ۷۲ و ۱۶۸ ساعت **هدف عملیاتی داخلی** هستند، نه مهلت قانونی؛ با درخواست اطلاعات متوقف نمی‌شوند. سررسید در داشبورد به زمان تهران و تقویم شمسی نمایش داده می‌شود. هیچ اعلان خارجی ارسال نمی‌شود. شرح و یادداشت‌ها در SQLite ذخیره می‌شوند؛ برای اطلاعات حساس، حفاظت از volume و سیاست نگهداری داده را مطابق نیاز سازمان تنظیم کنید.
+
+الگوی گردش تأیید و ردپای تغییر از [DocuSign CLM](https://www.docusign.com/products/clm) و [Zoho Contracts](https://www.zoho.com/contracts/) الهام گرفته شده است. [ژرف](https://zharf.ai/en/tools/persian-ocr) و [تینک‌پایلوت](https://thinkpilot.ir/ai-legal-contracts.html) نمونه‌های محلی پردازش سند و تحلیل قرارداد فارسی‌اند؛ این صندوق بر پیگیری انسانی بعد از ورود سند تمرکز دارد.
+
 ## بررسی ساختار repository
 
 `docs/wiki/` مستندات commit‌شدهٔ repository است و `.noqte/wiki/` context اجرایی پنل؛ این دو نقش متفاوت دارند و حذف یکی بدون مهاجرت integrationها خطرناک است.

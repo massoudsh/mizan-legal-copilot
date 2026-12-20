@@ -22,6 +22,7 @@ from app.risk_engine import analyze_document
 from app.observability import configure_telemetry
 from app.crypto import _fernet
 from app.intelligence import check_playbook, extract_fields, normalize, risk_score
+from app.legal_requests import router as legal_requests_router
 from app.schemas import ObligationStatusUpdate, ReviewResolution
 from app.schemas import BenchmarkComparison, ClauseRule, ClauseRuleInput, ContractReviewResult, PortfolioContract, PortfolioSummary
 from app.schemas import Connector, ConnectorInput, ContractDiff, ContractVersionInput, DashboardSummary, Decision, DecisionInput, DemoRequest, DemoRequestInput, OrganizationInput, OrganizationProfile, OrganizationProfileInput, Obligation, ObligationInput, Regulation, RegulationInput, RegulatorySource, RegulatorySourceInput, Review, ReviewInput, RiskAnalysisResult, UserCreated, UserInput
@@ -54,6 +55,7 @@ app = FastAPI(title="Mizan API", version="0.2.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in origins.split(",") if x.strip()] or ["http://localhost:3000"], allow_credentials=False, allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type", "Authorization", "X-API-Key"])
 configure_telemetry(app)
 app.include_router(workbench_router)
+app.include_router(legal_requests_router)
 
 
 @app.middleware("http")

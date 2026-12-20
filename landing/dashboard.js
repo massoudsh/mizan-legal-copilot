@@ -35,6 +35,7 @@ async function loadDashboard() {
   document.querySelector("#obligations").innerHTML = obligations.length ? obligations.map((item) => `<article class="decision-row"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.due_on)} · ${escapeHtml(labels[item.status])}</span>${canWrite ? `<label>وضعیت تعهد<select data-obligation="${Number(item.id)}">${["open", "in_progress", "done", "overdue"].map((value) => `<option value="${value}" ${value === item.status ? "selected" : ""}>${labels[value]}</option>`).join("")}</select></label>` : ""}</article>`).join("") : "<p>تعهدی ثبت نشده است.</p>";
   document.querySelector("#reviews").innerHTML = reviews.length ? reviews.map((item) => `<article class="decision-row"><strong>تصمیم ${Number(item.decision_id).toLocaleString("fa-IR")}</strong><span>${escapeHtml(item.reviewer_email)} · ${escapeHtml(labels[item.status])}</span>${canWrite && item.status === "pending" && item.reviewer_email.toLowerCase() === identity.email.toLowerCase() ? `<button type="button" data-review="${Number(item.id)}" data-resolution="approved">تأیید</button> <button type="button" data-review="${Number(item.id)}" data-resolution="rejected">رد</button>` : ""}</article>`).join("") : "<p>بررسی‌ای ثبت نشده است.</p>";
   document.querySelector("#portfolio").innerHTML = portfolio.contracts.length ? portfolio.contracts.map((item) => `<article class="decision-row"><strong>${escapeHtml(item.contract_key)}</strong><span>${Number(item.versions).toLocaleString("fa-IR")} نسخه · آخرین: ${escapeHtml(item.latest_version || "—")}</span></article>`).join("") : "<p>هنوز قراردادی ثبت نشده است.</p>";
+  intake.activate(identity);
   return true;
 }
 
@@ -124,9 +125,12 @@ document.querySelector("#audit-export").addEventListener("click", async (event) 
 document.querySelector("#logout").addEventListener("click", () => {
   session += 1;
   token = "";
+  intake.clear();
   form.reset();
   for (const id of ["recent-decisions", "risk-distribution", "reviews", "obligations"]) document.getElementById(id).replaceChildren();
   actionStatus.textContent = "";
   dashboard.hidden = true;
   login.hidden = false;
 });
+
+const intake = makeIntake(api, escapeHtml);

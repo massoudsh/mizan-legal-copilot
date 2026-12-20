@@ -60,6 +60,21 @@ def initialize_database() -> None:
         CREATE TABLE IF NOT EXISTS regulatory_impact_tasks (organization_id TEXT NOT NULL REFERENCES organizations(id), regulation_id INTEGER NOT NULL REFERENCES regulations(id), previous_id INTEGER REFERENCES regulations(id), contract_id INTEGER NOT NULL REFERENCES contract_versions(id), obligation_id INTEGER NOT NULL REFERENCES obligations(id), confirmed_by INTEGER NOT NULL REFERENCES users(id), terms TEXT NOT NULL, PRIMARY KEY (organization_id, regulation_id, contract_id));
         CREATE TABLE IF NOT EXISTS renewal_tracking (organization_id TEXT NOT NULL REFERENCES organizations(id), contract_id INTEGER NOT NULL REFERENCES contract_versions(id), obligation_id INTEGER NOT NULL REFERENCES obligations(id), confirmed_by INTEGER NOT NULL REFERENCES users(id), term_end TEXT NOT NULL, notice_days INTEGER NOT NULL, evidence TEXT NOT NULL, PRIMARY KEY (organization_id, contract_id));
         CREATE TABLE IF NOT EXISTS clause_benchmarks (id INTEGER PRIMARY KEY AUTOINCREMENT, clause_key TEXT NOT NULL, label TEXT NOT NULL, practice TEXT NOT NULL, frequency_pct INTEGER NOT NULL, source TEXT NOT NULL, UNIQUE(clause_key));
+        CREATE TABLE IF NOT EXISTS legal_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, organization_id TEXT NOT NULL REFERENCES organizations(id),
+            created_by INTEGER NOT NULL REFERENCES users(id), assignee_id INTEGER REFERENCES users(id),
+            title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, priority TEXT NOT NULL,
+            contract_id INTEGER REFERENCES contract_versions(id), status TEXT NOT NULL, due_at TEXT NOT NULL,
+            revision INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(organization_id, id)
+        );
+        CREATE INDEX IF NOT EXISTS legal_requests_org_due ON legal_requests(organization_id, due_at);
+        CREATE TABLE IF NOT EXISTS legal_request_events (
+            organization_id TEXT NOT NULL, request_id INTEGER NOT NULL, revision INTEGER NOT NULL,
+            actor_id INTEGER NOT NULL REFERENCES users(id), action TEXT NOT NULL, note TEXT,
+            assignee_id INTEGER REFERENCES users(id), created_at TEXT NOT NULL,
+            PRIMARY KEY (organization_id, request_id, revision),
+            FOREIGN KEY (organization_id, request_id) REFERENCES legal_requests(organization_id, id)
+        );
         """)
         db.execute("""INSERT OR IGNORE INTO clause_benchmarks (clause_key,label,practice,frequency_pct,source) VALUES
             ('limitation-of-liability','محدودیت مسئولیت','سقف مسئولیت برابر مبلغ قرارداد',62,'internal-reference-v1'),
@@ -97,7 +112,7 @@ def get_principal(token_hash: str) -> Principal | None:
 
 def get_identity(principal: Principal) -> dict:
     with connection() as db:
-        row = db.execute("SELECT email,role,organization_id FROM users WHERE id=? AND organization_id=?", (principal.user_id, principal.organization_id)).fetchone()
+        row = db.execute("SELECT id AS user_id,email,role,organization_id FROM users WHERE id=? AND organization_id=?", (principal.user_id, principal.organization_id)).fetchone()
     return dict(row)
 
 

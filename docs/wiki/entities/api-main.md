@@ -46,6 +46,12 @@
 - `/workbench/renewals` stores reviewer-confirmed notice cutoffs and provides status bands and an `.ics` reminder. The stored contract version must contain the quoted clause.
 - Intake, tracked Word changes and CSV reconciliation process files without persisting them. See `backend/app/workbench.py` and `backend/app/workbench_files.py`.
 
+## صندوق درخواست حقوقی
+
+- `backend/app/legal_requests.py`: ثبت و فهرست در `/legal-requests`، جزئیات و تغییر وضعیت در `/{id}` و فهرست افراد قابل‌ارجاع در `/assignees`.
+- مدیر فقط در سازمان خود ارجاع می‌دهد؛ تحلیلگر تنها پروندهٔ ثبت‌شده یا ارجاع‌شده به خودش را می‌بیند. نقش viewer به صندوق دسترسی ندارد.
+- تغییر وضعیت و رویداد آن در تراکنش واحد ثبت می‌شوند؛ `revision` قدیمی خطای ۴۰۹ دارد. نسخهٔ قرارداد باید متعلق به همان سازمان باشد.
+
 ## منابع کد
 - `backend/app/main.py` — endpoint `/analyze`، middleware `reject_oversized_uploads`
 - `backend/app/main.py` — endpoint `/health`
