@@ -2,6 +2,15 @@ function makeIntake(api, escape) {
   const get = (name) => document.querySelector(`#intake${name ? `-${name}` : ""}`);
   const panel = get(), form = get("form"), filter = get("filter"), list = get("list");
   const detail = get("detail"), status = get("status"), prev = get("prev"), next = get("next");
+  const filters = get("filters"), counts = get("counts"), composeCategory = get("compose-category");
+  const fields = { status: filter, category: get("category"), priority: get("priority"), view: get("view"), q: get("search") };
+  const countLabels = { open: "پروندهٔ باز", needs_info: "نیازمند اطلاعات", unassigned: "بدون مسئول", due_soon: "تا ۲۴ ساعت آینده", overdue: "گذشته از هدف" };
+  const guides = {
+    contract: ["نوع قرارداد و بند مورد اختلاف یا نیازمند بررسی", "مرحلهٔ مذاکره و تصمیمی که از تیم حقوقی می‌خواهید"],
+    compliance: ["نام یا شمارهٔ مقرره و تاریخ اجرا، اگر مشخص است", "فرایندهای متأثر و پرسش دقیق واحد درخواست‌کننده"],
+    employment: ["نوع رابطهٔ کاری و تاریخ رویدادهای اصلی", "واحد درگیر و اقدام موردنظر؛ اطلاعات شخصی غیرضروری وارد نکنید"],
+    other: ["خلاصهٔ مسئله، ریسک احتمالی و تصمیم موردنیاز", "تاریخ‌های مهم و سوابق مرتبط"],
+  };
   const names = {
     submitted: "ثبت‌شده", in_review: "در حال بررسی", needs_info: "نیازمند اطلاعات", resolved: "مختومه",
     contract: "قرارداد", compliance: "انطباق", employment: "روابط کار", other: "سایر",
@@ -13,20 +22,33 @@ function makeIntake(api, escape) {
   const managers = ["owner", "admin"];
   const limit = 10;
   let identity, epoch = 0, pageRead = 0, detailRead = 0, offset = 0, nextOffset = null;
+  let applied = {}, statusRead = 0;
+
+  function showGuide() {
+    get("guide").innerHTML = (guides[composeCategory.value] || guides.contract).map((text) => `<li>${escape(text)}</li>`).join("");
+  }
+
+  function resetFilters() {
+    filters.reset();
+    applied = {};
+  }
 
   async function loadPage(at = 0) {
     const active = ++pageRead;
-    const query = new URLSearchParams({ offset: at, limit });
-    if (filter.value) query.set("status", filter.value);
-    const page = await api(`/legal-requests?${query}`);
+    const body = { offset: at, limit, ...applied };
+    const page = body.q
+      ? await api("/legal-requests/search", { method: "POST", body: JSON.stringify(body) })
+      : await api(`/legal-requests?${new URLSearchParams(body)}`);
     if (active !== pageRead) return;
     offset = at;
     nextOffset = page.next_offset;
     prev.hidden = offset === 0;
     next.hidden = nextOffset === null;
+    counts.innerHTML = Object.entries(countLabels).map(([key, label]) =>
+      `<div><dt>${escape(label)}</dt><dd>${Number.isInteger(page.counts?.[key]) ? number.format(page.counts[key]) : "—"}</dd></div>`).join("");
     list.innerHTML = page.items.length ? page.items.map((row) => `<article class="intake-row">
       <div><strong dir="auto">${escape(row.title)}</strong><small>${escape(names[row.category])} · ${escape(names[row.priority])} · ${escape(datetime.format(new Date(row.due_at)))}</small></div>
-      <div class="intake-toolbar"><span class="intake-badge">${escape(names[row.status])}</span>${row.overdue ? '<span class="intake-badge intake-overdue">گذشته از هدف</span>' : ""}
+      <div class="intake-toolbar"><span class="intake-badge">${escape(names[row.status])}</span>${row.overdue ? '<span class="intake-badge intake-overdue">گذشته از هدف</span>' : row.due_soon ? '<span class="intake-badge intake-due-soon">سررسید نزدیک</span>' : ""}
       <button type="button" class="button button-outline" data-intake-id="${Number(row.id)}" aria-label="جزئیات درخواست ${number.format(row.id)}">جزئیات</button></div></article>`).join("") : "<p>درخواستی برای نمایش نیست.</p>";
   }
 
@@ -69,17 +91,25 @@ function makeIntake(api, escape) {
 
   async function run(work, success = "") {
     const active = epoch;
+    const latest = ++statusRead;
     const stillActive = () => active === epoch;
     status.textContent = "در حال انجام…";
     try {
       await work(stillActive);
-      if (stillActive()) status.textContent = success;
+      if (stillActive() && latest === statusRead) status.textContent = success;
     } catch (error) {
-      if (stillActive()) status.textContent = error.message;
+      if (stillActive() && latest === statusRead) status.textContent = error.message;
     }
   }
 
-  filter.addEventListener("change", () => { closeDetail(); return run(() => loadPage()); });
+  filters.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applied = Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, (field.value || "").trim()]).filter(([, value]) => value));
+    closeDetail();
+    return run(() => loadPage());
+  });
+  get("reset").addEventListener("click", () => { resetFilters(); closeDetail(); return run(() => loadPage()); });
+  composeCategory.addEventListener("change", showGuide);
   prev.addEventListener("click", () => { closeDetail(); return run(() => loadPage(Math.max(0, offset - limit))); });
   next.addEventListener("click", () => { if (nextOffset !== null) { closeDetail(); return run(() => loadPage(nextOffset)); } });
   list.addEventListener("click", (event) => {
@@ -103,8 +133,9 @@ function makeIntake(api, escape) {
         const item = await api("/legal-requests", { method: "POST", body: JSON.stringify(body) });
         if (!stillActive()) return;
         form.reset();
+        showGuide();
         get("compose").open = false;
-        filter.value = "";
+        resetFilters();
         await Promise.all([loadPage(), openDetail(item.id)]);
       }, "درخواست ثبت شد.");
     } finally { button.disabled = false; }
@@ -123,7 +154,7 @@ function makeIntake(api, escape) {
       await run(async (stillActive) => {
         await api(`/legal-requests/${Number(requestId)}`, { method: "PUT", body: JSON.stringify(body) });
         if (!stillActive()) return;
-        await Promise.all([loadPage(offset), view === detailRead ? openDetail(Number(requestId)) : undefined]);
+        await Promise.all([loadPage(), view === detailRead ? openDetail(Number(requestId)) : undefined]);
       }, "پرونده به‌روزرسانی شد.");
     } finally { button.disabled = false; }
   });
@@ -133,6 +164,7 @@ function makeIntake(api, escape) {
       if (identity || ![...managers, "analyst"].includes(user.role)) return;
       identity = user;
       panel.hidden = false;
+      showGuide();
       run(() => loadPage());
     },
     clear() {
@@ -141,11 +173,12 @@ function makeIntake(api, escape) {
       identity = null;
       form.reset();
       get("compose").open = false;
-      filter.value = "";
+      resetFilters();
       offset = 0;
       nextOffset = null;
       prev.hidden = next.hidden = true;
       list.replaceChildren();
+      counts.replaceChildren();
       closeDetail();
       status.textContent = "";
       panel.hidden = true;

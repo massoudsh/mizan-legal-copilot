@@ -122,3 +122,55 @@ def test_queue_prioritizes_due_dates_and_paginates(monkeypatch):
     assert second["next_offset"] is None
     assert second["items"][0]["id"] == low["id"]
     assert second["items"][0]["overdue"] is False
+
+
+def test_queue_counts_and_views_share_visibility_and_deadline_boundaries(monkeypatch):
+    org = organization()
+    admin, admin_id = member(org, "admin")
+    analyst, analyst_id = member(org)
+    outsider, _ = member(organization(), "owner")
+    now = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(storage, "now", lambda: now)
+    overdue = submit(analyst, priority="urgent")
+    resolved = submit(admin, priority="urgent")
+    for row, reviewer in ((overdue, analyst_id), (resolved, admin_id)):
+        assert client.put(f"{INTAKE}/{row['id']}", headers=admin, json={
+            "action": "assign", "revision": 1, "assignee_id": reviewer,
+        }).status_code == 200
+    assert client.put(f"{INTAKE}/{resolved['id']}", headers=admin, json={
+        "action": "resolve", "revision": 2, "note": "بررسی و مختومه شد",
+    }).status_code == 200
+    assert client.put(f"{INTAKE}/{overdue['id']}", headers=analyst, json={
+        "action": "request_info", "revision": 2, "note": "مدارک تکمیلی لازم است",
+    }).status_code == 200
+    now += timedelta(days=1)
+    soon = submit(admin, priority="urgent")
+    submit(outsider, priority="urgent")
+    admin_queue = client.get(INTAKE, headers=admin, params={"view": "due_soon", "limit": 1}).json()
+    assert [row["id"] for row in admin_queue["items"]] == [soon["id"]]
+    assert admin_queue["items"][0]["due_soon"] is True
+    assert admin_queue["counts"] == {"open": 2, "needs_info": 1, "unassigned": 1, "due_soon": 1, "overdue": 1}
+    for view, expected in (("assigned_to_me", [overdue["id"]]), ("overdue", [overdue["id"]]), ("unassigned", [])):
+        page = client.get(INTAKE, headers=analyst, params={"view": view}).json()
+        assert [row["id"] for row in page["items"]] == expected
+        assert page["counts"] == {"open": 1, "needs_info": 1, "unassigned": 0, "due_soon": 0, "overdue": 1}
+
+
+def test_persian_title_search_combines_filters_without_disclosing_hidden_requests():
+    org = organization()
+    admin, _ = member(org, "admin")
+    analyst, _ = member(org)
+    foreign, _ = member(organization(), "owner")
+    title = "بررسي همکاري\u200cپیمانکار ۱۴۰۵"
+    matched = submit(analyst, title=title, category="employment", priority="urgent")
+    submit(admin, title=title, category="contract", priority="urgent")
+    submit(admin, title=title, category="employment", priority="urgent")
+    submit(foreign, title=title, category="employment", priority="urgent")
+    submit(analyst, description=f"یادداشت درباره {title}", category="employment", priority="urgent")
+    body = {"q": "همکاری پیمانکار ١٤٠٥", "category": "employment", "priority": "urgent"}
+    result = client.post(f"{INTAKE}/search", headers=analyst, json=body)
+    assert result.status_code == 200
+    assert [row["id"] for row in result.json()["items"]] == [matched["id"]]
+    assert result.json()["counts"]["open"] == 2
+    assert client.post(f"{INTAKE}/search", headers=analyst, json={**body, "q": "%"}).json()["items"] == []
+    assert client.post(f"{INTAKE}/search", headers=analyst, json={**body, "q": "x" * 121}).status_code == 422

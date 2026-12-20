@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
+from unicodedata import normalize
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -19,7 +20,9 @@ Stage = Literal["submitted", "in_review", "needs_info", "resolved"]
 Action = Literal["assign", "request_info", "provide_info", "resolve"]
 Priority = Literal["urgent", "standard", "low"]
 Category = Literal["contract", "compliance", "employment", "other"]
+QueueView = Literal["assigned_to_me", "unassigned", "due_soon", "overdue"]
 TARGET_HOURS = {"urgent": 24, "standard": 72, "low": 168}
+TITLE_FOLD = str.maketrans("كيى۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩\u200c", "کیی01234567890123456789 ", "ـ")
 PROJECTION = """r.id,r.title,r.category,r.priority,r.status,r.due_at,r.revision,r.created_at,
     r.created_by,r.assignee_id,c.contract_key,c.version"""
 CONTRACT_JOIN = "LEFT JOIN contract_versions c ON c.id=r.contract_id AND c.organization_id=r.organization_id"
@@ -70,6 +73,7 @@ class IntakeSummary(BaseModel):
     contract_key: str | None
     version: str | None
     overdue: bool
+    due_soon: bool
 
 
 class Event(BaseModel):
@@ -86,9 +90,29 @@ class IntakeDetail(IntakeSummary):
     events: list[Event]
 
 
+class QueueCounts(BaseModel):
+    open: int
+    needs_info: int
+    unassigned: int
+    due_soon: int
+    overdue: int
+
+
 class QueuePage(BaseModel):
     items: list[IntakeSummary]
     next_offset: int | None
+    counts: QueueCounts
+
+
+class QueueSearch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Stage | None = None
+    offset: int = Field(default=0, ge=0)
+    limit: int = Field(default=25, ge=1, le=100)
+    category: Category | None = None
+    priority: Priority | None = None
+    view: QueueView | None = None
+    q: str = Field(max_length=120)
 
 
 class Assignee(BaseModel):
@@ -105,7 +129,14 @@ def _scope(principal: Principal):
 
 
 def _summary(row, timestamp: str) -> dict:
-    return {**dict(row), "overdue": row["status"] != "resolved" and row["due_at"] <= timestamp}
+    is_open = row["status"] != "resolved"
+    cutoff = (datetime.fromisoformat(timestamp) + timedelta(hours=24)).isoformat()
+    return {**dict(row), "overdue": is_open and row["due_at"] <= timestamp,
+            "due_soon": is_open and timestamp < row["due_at"] <= cutoff}
+
+
+def _fold_title(text: str) -> str:
+    return " ".join(normalize("NFKC", text).translate(TITLE_FOLD).casefold().split())
 
 
 def _detail(db, principal: Principal, request_id: int, timestamp: str) -> dict:
@@ -133,19 +164,65 @@ def _event(db, principal, request_id, revision, action, timestamp, note=None, as
 
 
 @router.get("", response_model=QueuePage)
-def queue(principal: Member, status: Stage | None = None, offset: int = Query(0, ge=0), limit: int = Query(25, ge=1, le=100)):
+def queue(
+    principal: Member,
+    status: Stage | None = None,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(25, ge=1, le=100),
+    category: Category | None = None,
+    priority: Priority | None = None,
+    view: QueueView | None = None,
+):
+    return _queue(principal, status, offset, limit, category, priority, view)
+
+
+@router.post("/search", response_model=QueuePage)
+def search(value: QueueSearch, principal: Member):
+    return _queue(principal, **value.model_dump())
+
+
+def _queue(principal, status, offset, limit, category, priority, view, q=""):
     scope, values = _scope(principal)
-    if status:
-        scope += " AND r.status=?"
-        values = (*values, status)
-    timestamp = storage.now().isoformat()
+    where, params = scope, values
+    for column, value in (("status", status), ("category", category), ("priority", priority)):
+        if value:
+            where += f" AND r.{column}=?"
+            params = (*params, value)
+    now = storage.now()
+    timestamp, cutoff = now.isoformat(), (now + timedelta(hours=24)).isoformat()
+    if view:
+        condition, args = {
+            "assigned_to_me": ("r.assignee_id=?", (principal.user_id,)),
+            "unassigned": ("r.assignee_id IS NULL", ()),
+            "due_soon": ("r.due_at>? AND r.due_at<=?", (timestamp, cutoff)),
+            "overdue": ("r.due_at<=?", (timestamp,)),
+        }[view]
+        where += f" AND r.status!='resolved' AND {condition}"
+        params = (*params, *args)
+    term = _fold_title(q) if q else ""
+    if term:
+        where += " AND instr(fold_title(r.title), ?) > 0"
+        params = (*params, term)
     with storage.connection() as db:
+        db.execute("BEGIN")
+        counts = db.execute(
+            f"""SELECT COUNT(*) AS open,
+                COUNT(CASE WHEN r.status='needs_info' THEN 1 END) AS needs_info,
+                COUNT(CASE WHEN r.assignee_id IS NULL THEN 1 END) AS unassigned,
+                COUNT(CASE WHEN r.due_at>? AND r.due_at<=? THEN 1 END) AS due_soon,
+                COUNT(CASE WHEN r.due_at<=? THEN 1 END) AS overdue
+            FROM legal_requests r WHERE {scope} AND r.status!='resolved'""",
+            (timestamp, cutoff, timestamp, *values),
+        ).fetchone()
+        if term:
+            db.create_function("fold_title", 1, _fold_title, deterministic=True)
         rows = db.execute(
-            f"""SELECT {PROJECTION} FROM legal_requests r {CONTRACT_JOIN} WHERE {scope}
+            f"""SELECT {PROJECTION} FROM legal_requests r {CONTRACT_JOIN} WHERE {where}
             ORDER BY (r.status='resolved'),r.due_at,r.id LIMIT ? OFFSET ?""",
-            (*values, limit + 1, min(offset, 2**63 - 1)),
+            (*params, limit + 1, min(offset, 2**63 - 1)),
         ).fetchall()
-    return {"items": [_summary(row, timestamp) for row in rows[:limit]], "next_offset": offset + limit if len(rows) > limit else None}
+    return {"items": [_summary(row, timestamp) for row in rows[:limit]],
+            "next_offset": offset + limit if len(rows) > limit else None, "counts": dict(counts)}
 
 
 @router.get("/assignees", response_model=list[Assignee])

@@ -8,7 +8,7 @@ function workspace(role = "analyst") {
   const elements = new Map();
   const element = (selector) => {
     if (!elements.has(selector)) elements.set(selector, {
-      innerHTML: "", textContent: "", disabled: false, hidden: false,
+      innerHTML: "", textContent: "", disabled: false, hidden: false, value: "",
       listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; },
       reset() {}, focus() {}, replaceChildren() { this.innerHTML = ""; },
       querySelector: (child) => element(`${selector} ${child}`),
@@ -75,7 +75,7 @@ test("intake renders safe content and only offers the assigned analyst review ac
   data["/legal-requests?offset=0&limit=10"].items.push(item);
   data["/legal-requests/1"] = item;
   await vm.runInContext("loadDashboard()", context);
-  await element("#intake-filter").listeners.change();
+  await element("#intake-filters").listeners.submit({ preventDefault() {} });
   assert.match(element("#intake-list").innerHTML, /&lt;b&gt;پرونده/);
   assert.match(element("#intake-list").innerHTML, /گذشته از هدف/);
   await element("#intake-list").listeners.click({ target: { closest: () => ({ dataset: { intakeId: 1 } }) } });
@@ -94,4 +94,32 @@ test("viewers do not request the confidential inbox", async () => {
   await vm.runInContext("loadDashboard()", context);
   assert.equal(calls.some((path) => path.startsWith("/legal-requests")), false);
   assert.equal(element("#intake-list").innerHTML, "");
+});
+
+test("intake sends Persian searches in the body and keeps applied filters on the next page", async () => {
+  const { context, element, data } = workspace();
+  const calls = [];
+  context.fetch = async (path, options) => {
+    calls.push({ path, options });
+    const body = options.body && JSON.parse(options.body);
+    return { ok: true, json: async () => path.endsWith("/search")
+      ? { items: [], next_offset: body.offset === 0 ? 10 : null,
+          counts: { open: 23, needs_info: 1, unassigned: 2, due_soon: 3, overdue: 4 } }
+      : data[path] };
+  };
+  await vm.runInContext("loadDashboard()", context);
+  element("#intake-compose-category").value = "employment";
+  element("#intake-compose-category").listeners.change();
+  assert.match(element("#intake-guide").innerHTML, /نوع رابطهٔ کاری/);
+  element("#intake-search").value = " همکاری ۱۴۰۵ ";
+  element("#intake-view").value = "due_soon";
+  await element("#intake-filters").listeners.submit({ preventDefault() {} });
+  assert.match(element("#intake-counts").innerHTML, /۲۳/);
+  element("#intake-search").value = "پیش‌نویس فیلتر جدید";
+  await element("#intake-next").listeners.click();
+  assert.equal(calls.at(-1).path, "/legal-requests/search");
+  assert.equal(calls.at(-1).options.method, "POST");
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body), { offset: 10, limit: 10, view: "due_soon", q: "همکاری ۱۴۰۵" });
+  element("#logout").listeners.click();
+  assert.equal(element("#intake-counts").innerHTML, "");
 });

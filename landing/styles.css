@@ -94,6 +94,12 @@ h1 span, h2 span { color: var(--teal); }
 .intake-row small { display: block; color: var(--ink-soft); }
 .intake-badge { border-radius: 999px; padding: 3px 10px; background: var(--teal-soft); color: var(--teal-dark); font-size: .78rem; }
 .intake-overdue { background: #f8e3df; color: #842923; }
+.intake-due-soon { background: #fff1cd; color: #694600; }
+.intake-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 8px; margin-block: 14px; }
+.intake-counts div, .intake-guide { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.intake-counts dt, .intake-guide { color: var(--ink-soft); font-size: .85rem; }
+.intake-counts dd { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.intake-guide ul { margin-block: 4px 0; padding-inline-start: 1.5em; }
 .intake-history { padding-inline-start: 1.5em; }
 .intake-history li { padding: 7px; border-block-end: 1px solid var(--line); }
 .intake-description, .intake-history p { white-space: pre-wrap; }

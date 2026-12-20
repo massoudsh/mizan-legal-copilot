@@ -10,14 +10,23 @@
     <div class="metric-grid"><article><span>تصمیم‌های ثبت‌شده</span><strong id="decision-count">—</strong></article><article><span>موارد بحرانی</span><strong id="critical-count">—</strong></article><article><span>هشدارهای خوانده‌نشده</span><strong id="alert-count">—</strong></article></div>
     <section id="intake" class="admin-card intake-panel" aria-labelledby="intake-title" hidden>
       <header class="intake-toolbar"><div><div class="eyebrow">عملیات حقوقی</div><h2 id="intake-title">صندوق درخواست‌ها</h2><p>درخواست را ثبت کنید، مسئول بررسی تعیین کنید و نتیجه را با تاریخچه دنبال کنید.</p></div>
-        <label>وضعیت <select id="intake-filter"><option value="">همه</option><option value="submitted">ثبت‌شده</option><option value="in_review">در حال بررسی</option><option value="needs_info">نیازمند اطلاعات</option><option value="resolved">مختومه</option></select></label>
       </header>
+      <dl id="intake-counts" class="intake-counts" aria-label="خلاصهٔ همهٔ درخواست‌های باز قابل‌مشاهده"></dl>
+      <form id="intake-filters" class="intake-form" aria-label="فیلترهای صندوق">
+        <label>جست‌وجو در عنوان<input id="intake-search" type="search" dir="auto" maxlength="120" autocomplete="off" placeholder="مثلاً قرارداد تأمین"></label>
+        <label>صف کاری<select id="intake-view"><option value="">همهٔ پرونده‌ها</option><option value="assigned_to_me">ارجاع‌شده به من</option><option value="unassigned">بدون مسئول</option><option value="due_soon">مهلت تا ۲۴ ساعت آینده</option><option value="overdue">گذشته از هدف</option></select></label>
+        <label>وضعیت<select id="intake-filter"><option value="">همه</option><option value="submitted">ثبت‌شده</option><option value="in_review">در حال بررسی</option><option value="needs_info">نیازمند اطلاعات</option><option value="resolved">مختومه</option></select></label>
+        <label>موضوع<select id="intake-category"><option value="">همه</option><option value="contract">قرارداد</option><option value="compliance">انطباق</option><option value="employment">روابط کار</option><option value="other">سایر</option></select></label>
+        <label>اولویت<select id="intake-priority"><option value="">همه</option><option value="urgent">فوری</option><option value="standard">عادی</option><option value="low">کم</option></select></label>
+        <div class="intake-toolbar intake-wide"><button class="button button-primary" type="submit">اعمال فیلترها</button><button id="intake-reset" class="button button-outline" type="button">پاک کردن فیلترها</button></div>
+      </form>
       <details id="intake-compose"><summary>ثبت درخواست جدید</summary>
         <form id="intake-form" class="intake-form">
           <label class="intake-wide">عنوان<input name="title" required minlength="3" maxlength="140"></label>
-          <label>موضوع<select name="category"><option value="contract">قرارداد</option><option value="compliance">انطباق</option><option value="employment">روابط کار</option><option value="other">سایر</option></select></label>
+          <label>موضوع<select id="intake-compose-category" name="category"><option value="contract">قرارداد</option><option value="compliance">انطباق</option><option value="employment">روابط کار</option><option value="other">سایر</option></select></label>
           <label>اولویت و هدف داخلی<select name="priority"><option value="standard">عادی · ۷۲ ساعت</option><option value="urgent">فوری · ۲۴ ساعت</option><option value="low">کم · ۷ روز</option></select></label>
-          <label class="intake-wide">شرح و نتیجهٔ مورد انتظار<textarea name="description" required minlength="10" maxlength="4000" rows="3"></textarea></label>
+          <label class="intake-wide">شرح و نتیجهٔ مورد انتظار<textarea name="description" required minlength="10" maxlength="4000" rows="3" aria-describedby="intake-guide"></textarea></label>
+          <div class="intake-wide intake-guide"><strong>برای بررسی سریع‌تر، در صورت ارتباط ذکر کنید:</strong><ul id="intake-guide"></ul></div>
           <label>شناسه قرارداد (اختیاری)<input name="contract_key" dir="auto" maxlength="120"></label>
           <label>نسخهٔ قرارداد (اختیاری)<input name="version" dir="auto" maxlength="80"></label>
           <button type="submit" class="button button-primary">ثبت درخواست</button>
